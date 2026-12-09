@@ -22,7 +22,14 @@ public class CheckoutSteps {
     public void iPlaceAnOrderWithTheFollowingDetails(DataTable dataTable) {
         Map<String, String> data = dataTable.asMaps().get(0);
 
-        PlaceOrderModal orderModal = new CartPage(context.getDriver()).placeOrder();
+        CartPage cartPage = new CartPage(context.getDriver());
+        int expectedTotal = context.getAddedPricesTotal();
+        // tunggu isi cart selesai dimuat sebelum order, kalau tidak Amount bisa 0
+        assertThat(cartPage.waitUntilTotalIs(expectedTotal))
+                .as("total cart seharusnya %d sebelum order, tampil: %s", expectedTotal, cartPage.getTotalText())
+                .isTrue();
+
+        PlaceOrderModal orderModal = cartPage.placeOrder();
         orderModal.fillForm(
                 data.get("name"),
                 data.get("country"),
