@@ -1,5 +1,7 @@
 # Automation Test Framework (Web UI + API)
 
+![Automation Test](https://github.com/Ain0el/AutomationTestFramework/actions/workflows/automation-test.yml/badge.svg)
+
 Final project automation testing yang menggabungkan **Web UI testing** (Demoblaze) dan **API testing** (DummyAPI) dalam satu repository. Semua test case ditulis dalam format **Gherkin** dan dijalankan dengan **Cucumber**.
 
 ## Tools & Library
@@ -53,9 +55,36 @@ Code, step definitions, dan feature untuk **API** dan **Web** dipisah dalam pack
 
 ### Prasyarat
 
-- JDK 17 atau lebih baru
+- **JDK 17** (JDK 25 belum didukung oleh Gradle versi yang dipakai)
 - Google Chrome (driver diunduh otomatis oleh Selenium Manager)
-- Gradle (atau pakai Gradle Wrapper kalau sudah di-generate: `gradle wrapper`)
+- Gradle tidak perlu diinstal, project sudah memakai Gradle Wrapper
+
+### Perintah
+
+Windows (cmd atau PowerShell):
+
+```bash
+gradlew.bat apiTest
+gradlew.bat webTest
+gradlew.bat webTest -Pheadless=true
+gradlew.bat allTests --continue
+```
+
+Linux / macOS / Git Bash:
+
+```bash
+./gradlew apiTest
+./gradlew webTest
+./gradlew webTest -Pheadless=true
+./gradlew allTests --continue
+```
+
+| Perintah | Fungsi |
+|---|---|
+| `apiTest` | Semua scenario ber-tag `@api` |
+| `webTest` | Semua scenario ber-tag `@web` (browser tampil) |
+| `-Pheadless=true` | Menjalankan `webTest` tanpa membuka jendela browser |
+| `allTests --continue` | Menjalankan keduanya, walau salah satu gagal |
 
 ### Perintah
 
@@ -153,5 +182,7 @@ Workflow: `.github/workflows/automation-test.yml`
 
 ## Catatan
 
-- Demoblaze dan DummyAPI adalah layanan publik, jadi kadang lambat atau berubah. Kalau test gagal tanpa perubahan kode, jalankan ulang dan cek report.
+- Demoblaze dan DummyAPI adalah layanan publik, jadi kadang lambat atau datanya berubah. Kalau ada test yang gagal tanpa perubahan kode, jalankan ulang dan cek report.
+- Data tag di DummyAPI diisi banyak orang dan berisi nilai kotor (misalnya `null` dan string kosong). Karena itu validasi tag hanya mengecek bentuk response dan memastikan daftarnya tidak kosong, bukan memaksa semua tag bersih.
+- Isi keranjang Demoblaze dimuat lewat AJAX. Test checkout menunggu total keranjang sesuai sebelum order, supaya tidak ada order dengan Amount 0 di lingkungan yang lebih lambat seperti GitHub Actions.
 - Kalau Demoblaze tidak bisa diakses, `web.base.url` bisa diarahkan ke target lain, tetapi locator dan skenario perlu disesuaikan.
