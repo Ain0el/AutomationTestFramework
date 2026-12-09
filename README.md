@@ -155,3 +155,4 @@ Workflow: `.github/workflows/automation-test.yml`
 
 - Demoblaze dan DummyAPI adalah layanan publik, jadi kadang lambat atau berubah. Kalau test gagal tanpa perubahan kode, jalankan ulang dan cek report.
 - Kalau Demoblaze tidak bisa diakses, `web.base.url` bisa diarahkan ke target lain, tetapi locator dan skenario perlu disesuaikan.
+ 
