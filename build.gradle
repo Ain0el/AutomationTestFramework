@@ -1,0 +1,87 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.ainyl'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    cucumberVersion    = '7.20.1'
+    restAssuredVersion = '5.5.0'
+    seleniumVersion    = '4.25.0'
+}
+
+dependencies {
+    // Cucumber (Gherkin + step definitions + dependency injection antar step class)
+    testImplementation "io.cucumber:cucumber-java:${cucumberVersion}"
+    testImplementation "io.cucumber:cucumber-picocontainer:${cucumberVersion}"
+
+    // API testing
+    testImplementation "io.rest-assured:rest-assured:${restAssuredVersion}"
+    testImplementation "io.rest-assured:json-schema-validator:${restAssuredVersion}"
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.17.2'
+
+    // Web UI testing
+    testImplementation "org.seleniumhq.selenium:selenium-java:${seleniumVersion}"
+
+    // Assertion
+    testImplementation 'org.assertj:assertj-core:3.26.3'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+/*
+ * Konfigurasi bersama untuk menjalankan Cucumber lewat CLI (io.cucumber.core.cli.Main).
+ * Setiap task punya glue, tag, dan folder report sendiri-sendiri.
+ */
+void configureCucumber(JavaExec task, String tag, String type) {
+    String reportDir = "build/reports/cucumber/${type}"
+
+    task.dependsOn('testClasses')
+    task.mainClass.set('io.cucumber.core.cli.Main')
+    task.classpath = sourceSets.test.runtimeClasspath
+    task.setArgs([
+            '--monochrome',
+            '--plugin', 'pretty',
+            '--plugin', "html:${reportDir}/cucumber.html",
+            '--plugin', "json:${reportDir}/cucumber.json",
+            '--glue', "com.ainyl.automation.stepdefinitions.${type}",
+            '--tags', tag,
+            "src/test/resources/features/${type}"
+    ].collect { it.toString() })
+
+    // contoh: gradle webTest -Pheadless=true
+    if (project.hasProperty('headless')) {
+        task.systemProperty('web.headless', project.property('headless').toString())
+    }
+}
+
+tasks.register('apiTest', JavaExec) {
+    group = 'verification'
+    description = 'Menjalankan semua Cucumber scenario dengan tag @api'
+    configureCucumber(it, '@api', 'api')
+}
+
+tasks.register('webTest', JavaExec) {
+    group = 'verification'
+    description = 'Menjalankan semua Cucumber scenario dengan tag @web'
+    configureCucumber(it, '@web', 'web')
+}
+
+// Bonus: jalankan keduanya sekaligus (pakai --continue supaya webTest tetap jalan walau apiTest gagal)
+tasks.register('allTests') {
+    group = 'verification'
+    description = 'Menjalankan apiTest dan webTest'
+    dependsOn 'apiTest', 'webTest'
+}

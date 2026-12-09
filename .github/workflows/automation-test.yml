@@ -1,0 +1,81 @@
+name: Automation Test
+
+on:
+  # Dijalankan manual dari tab Actions
+  workflow_dispatch:
+    inputs:
+      test_type:
+        description: 'Jenis test yang mau dijalankan'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - api
+          - web
+  # Dijalankan otomatis setiap ada Pull Request
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api-test:
+    name: API Test
+    if: ${{ github.event_name == 'pull_request' || inputs.test_type == 'all' || inputs.test_type == 'api' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Run API tests (@api)
+        run: gradle apiTest
+
+      - name: Upload API report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-report
+          path: build/reports/cucumber/api/
+          if-no-files-found: warn
+
+  web-test:
+    name: Web UI Test
+    if: ${{ github.event_name == 'pull_request' || inputs.test_type == 'all' || inputs.test_type == 'web' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Run Web UI tests (@web, headless Chrome)
+        run: gradle webTest -Pheadless=true
+
+      - name: Upload Web report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-test-report
+          path: build/reports/cucumber/web/
+          if-no-files-found: warn

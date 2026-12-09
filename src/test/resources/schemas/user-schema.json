@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "User",
+  "type": "object",
+  "required": ["id", "firstName", "lastName", "email"],
+  "properties": {
+    "id":           { "type": "string", "pattern": "^[0-9a-f]{24}$" },
+    "title":        { "type": "string" },
+    "firstName":    { "type": "string", "minLength": 1 },
+    "lastName":     { "type": "string", "minLength": 1 },
+    "picture":      { "type": "string" },
+    "gender":       { "type": "string" },
+    "email":        { "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+    "dateOfBirth":  { "type": "string" },
+    "phone":        { "type": "string" },
+    "registerDate": { "type": "string" },
+    "updatedDate":  { "type": "string" },
+    "location":     { "type": "object" }
+  }
+}
